@@ -23,8 +23,8 @@ jobs:
           cache: gradle
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: Run unit tests
-        run: ./gradlew test --no-daemon --tests 'com.taskmanager.taskmanager.service.*'
+      - name: Build application and run unit tests
+        run: ./gradlew bootJar test --no-daemon --tests 'com.taskmanager.taskmanager.service.*'
       - name: Upload test results on failure
         if: failure()
         uses: actions/upload-artifact@v4
