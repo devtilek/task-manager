@@ -12,6 +12,24 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: task_manager
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d task_manager"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/task_manager
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci-only-password
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,8 +41,8 @@ jobs:
           cache: gradle
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: Build application and run unit tests
-        run: ./gradlew bootJar test --no-daemon --tests 'com.taskmanager.taskmanager.service.*'
+      - name: Build application and run all tests
+        run: ./gradlew bootJar test --no-daemon
       - name: Upload test results on failure
         if: failure()
         uses: actions/upload-artifact@v4
