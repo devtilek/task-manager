@@ -93,7 +93,7 @@ On Windows PowerShell:
 .\gradlew.bat test --tests "com.taskmanager.taskmanager.service.*"
 ```
 
-The repository also contains a Spring Boot application-context test. To run the **full** test suite, start PostgreSQL with `docker compose up -d` first and then run `./gradlew test`. The GitHub Actions workflow runs isolated service unit tests on pushes and pull requests; it does not require a database.
+The repository also contains a Spring Boot application-context test. To run the **full** test suite, start PostgreSQL with `docker compose up -d` first and then run `./gradlew test`. The GitHub Actions workflow starts an ephemeral PostgreSQL 17 service, waits for its health check, and runs `./gradlew bootJar test --no-daemon` on pushes and pull requests. This builds the executable JAR and runs the full test suite, including the Spring Boot application-context test. CI database credentials are disposable and are not production secrets.
 
 ## Development notes
 
