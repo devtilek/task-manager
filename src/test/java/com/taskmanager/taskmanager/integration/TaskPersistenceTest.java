@@ -1,0 +1,103 @@
+package com.taskmanager.taskmanager.integration;
+
+import com.taskmanager.taskmanager.dto.TaskDTO;
+import com.taskmanager.taskmanager.dto.UserDTO;
+import com.taskmanager.taskmanager.exception.ResourceNotFoundException;
+import com.taskmanager.taskmanager.repository.TaskRepo;
+import com.taskmanager.taskmanager.service.TaskService;
+import com.taskmanager.taskmanager.service.UserService;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+@Transactional
+class TaskPersistenceTest {
+    @Autowired UserService users;
+    @Autowired TaskService tasks;
+    @Autowired TaskRepo taskRepo;
+    @Autowired EntityManager entityManager;
+
+    @Test
+    void taskSurvivesFlushAndReloadWithOwner() {
+        UUID owner = createUser("Owner");
+        TaskDTO created = tasks.addTask(request(owner, "First", "Details"));
+        assertNotNull(created.getId());
+        flushAndClear();
+
+        TaskDTO loaded = tasks.getTaskById(created.getId());
+        assertEquals(owner, loaded.getUserId());
+        assertEquals("First", loaded.getTitle());
+        assertEquals("Details", loaded.getDescription());
+    }
+
+    @Test
+    void taskCanBeReassignedAndUpdated() {
+        UUID first = createUser("First owner");
+        UUID second = createUser("Second owner");
+        UUID id = tasks.addTask(request(first, "Before", null)).getId();
+        flushAndClear();
+
+        tasks.updateTask(id, request(second, "After", "Updated"));
+        flushAndClear();
+
+        TaskDTO loaded = tasks.getTaskById(id);
+        assertEquals(second, loaded.getUserId());
+        assertEquals("After", loaded.getTitle());
+        assertEquals("Updated", loaded.getDescription());
+    }
+
+    @Test
+    void deletingUserRemovesOnlyTheirTasks() {
+        UUID owner = createUser("Removed owner");
+        UUID other = createUser("Remaining owner");
+        UUID removed = tasks.addTask(request(owner, "Remove", null)).getId();
+        UUID retained = tasks.addTask(request(other, "Keep", null)).getId();
+        flushAndClear();
+
+        users.deleteById(owner);
+        flushAndClear();
+
+        assertFalse(taskRepo.existsById(removed));
+        assertTrue(taskRepo.existsById(retained));
+        assertEquals(other, tasks.getTaskById(retained).getUserId());
+    }
+
+    @Test
+    void deletedTaskCannotBeLoaded() {
+        UUID owner = createUser("Owner");
+        UUID id = tasks.addTask(request(owner, "Delete", null)).getId();
+        flushAndClear();
+
+        tasks.deleteById(id);
+        flushAndClear();
+
+        assertFalse(taskRepo.existsById(id));
+        assertThrows(ResourceNotFoundException.class, () -> tasks.getTaskById(id));
+    }
+
+    private UUID createUser(String name) {
+        UserDTO dto = new UserDTO();
+        dto.setName(name);
+        return users.addUser(dto).getId();
+    }
+
+    private TaskDTO request(UUID owner, String title, String description) {
+        TaskDTO dto = new TaskDTO();
+        dto.setUserId(owner);
+        dto.setTitle(title);
+        dto.setDescription(description);
+        return dto;
+    }
+
+    private void flushAndClear() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}
