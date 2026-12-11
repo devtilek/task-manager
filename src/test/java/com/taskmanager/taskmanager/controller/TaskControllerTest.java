@@ -51,6 +51,34 @@ class TaskControllerTest {
     }
 
     @Test
+    void filtersTasksByOwner() throws Exception {
+        TaskDTO task = response();
+        UUID owner = task.getUserId();
+        when(service.getTasksByUserId(owner)).thenReturn(List.of(task));
+
+        mvc.perform(get(URL).param("userId", owner.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].userId").value(owner.toString()));
+        verify(service).getTasksByUserId(owner);
+        verify(service, never()).getAllTasks();
+    }
+
+    @Test
+    void returnsEmptyListForOwnerWithoutTasks() throws Exception {
+        when(service.getTasksByUserId(ID)).thenReturn(List.of());
+        mvc.perform(get(URL).param("userId", ID.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void rejectsMalformedOwnerId() throws Exception {
+        mvc.perform(get(URL).param("userId", "not-a-uuid"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void createsRecord() throws Exception {
         when(service.addTask(any(TaskDTO.class))).thenReturn(response());
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
