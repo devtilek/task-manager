@@ -65,6 +65,8 @@ Create user:
 - `PUT /api/tasks/{id}` - update a task
 - `DELETE /api/tasks/{id}` - delete a task
 
+Optional: `GET /api/tasks?userId=<uuid>` lists only tasks owned by that user. An owner with no tasks returns `200 OK` with `[]`; a malformed UUID returns `400 Bad Request`.
+
 Create task:
 
 ```json

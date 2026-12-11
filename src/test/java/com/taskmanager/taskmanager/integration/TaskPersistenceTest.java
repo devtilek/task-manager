@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -80,6 +81,20 @@ class TaskPersistenceTest {
 
         assertFalse(taskRepo.existsById(id));
         assertThrows(ResourceNotFoundException.class, () -> tasks.getTaskById(id));
+    }
+
+    @Test
+    void filtersPersistedTasksByOwner() {
+        UUID owner = createUser("Selected owner");
+        UUID other = createUser("Other owner");
+        UUID wanted = tasks.addTask(request(owner, "Include", null)).getId();
+        tasks.addTask(request(other, "Exclude", null));
+        flushAndClear();
+
+        assertEquals(List.of(wanted), tasks.getTasksByUserId(owner).stream()
+                .map(TaskDTO::getId)
+                .toList());
+        assertTrue(tasks.getTasksByUserId(UUID.randomUUID()).isEmpty());
     }
 
     private UUID createUser(String name) {

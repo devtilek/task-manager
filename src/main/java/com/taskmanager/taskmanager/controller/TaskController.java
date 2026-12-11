@@ -18,8 +18,8 @@ public class TaskController {
     private final TaskService taskService;
 
     @GetMapping
-    public List<TaskDTO> getAllTasks() {
-        return taskService.getAllTasks();
+    public List<TaskDTO> getAllTasks(@RequestParam(name = "userId", required = false) UUID userId) {
+        return userId == null ? taskService.getAllTasks() : taskService.getTasksByUserId(userId);
     }
 
     @GetMapping("/{id}")

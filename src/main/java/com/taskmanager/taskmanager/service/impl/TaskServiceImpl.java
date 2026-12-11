@@ -39,6 +39,14 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<TaskDTO> getTasksByUserId(UUID userId) {
+        return taskRepo.findByUser_Id(userId).stream()
+                .map(taskMapper::toDTO)
+                .toList();
+    }
+
+    @Override
     public TaskDTO addTask(TaskDTO taskDTO) {
         User user = findUser(taskDTO.getUserId());
         Task task = taskMapper.toEntity(taskDTO);

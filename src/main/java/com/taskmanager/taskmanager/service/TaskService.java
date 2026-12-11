@@ -11,6 +11,8 @@ public interface TaskService {
 
     List<TaskDTO> getAllTasks();
 
+    List<TaskDTO> getTasksByUserId(UUID userId);
+
     TaskDTO addTask(TaskDTO taskDTO);
 
     TaskDTO updateTask(UUID id, TaskDTO taskDTO);
