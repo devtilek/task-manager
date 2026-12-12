@@ -85,6 +85,32 @@ class TaskServiceImplTest {
     }
 
     @Test
+    void filtersTasksByOwnerAndMapsEveryResult() {
+        UUID ownerId = UUID.randomUUID();
+        Task first = new Task();
+        Task second = new Task();
+        TaskDTO firstDto = new TaskDTO();
+        TaskDTO secondDto = new TaskDTO();
+        when(tasks.findByUser_Id(ownerId)).thenReturn(java.util.List.of(first, second));
+        when(mapper.toDTO(first)).thenReturn(firstDto);
+        when(mapper.toDTO(second)).thenReturn(secondDto);
+
+        assertEquals(java.util.List.of(firstDto, secondDto), service.getTasksByUserId(ownerId));
+        verify(tasks).findByUser_Id(ownerId);
+        verifyNoInteractions(users);
+    }
+
+    @Test
+    void returnsEmptyListWhenOwnerHasNoTasks() {
+        UUID ownerId = UUID.randomUUID();
+        when(tasks.findByUser_Id(ownerId)).thenReturn(java.util.List.of());
+
+        assertTrue(service.getTasksByUserId(ownerId).isEmpty());
+        verify(tasks).findByUser_Id(ownerId);
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
     void missingTaskCannotBeDeleted() {
         UUID id = UUID.randomUUID();
         when(tasks.findById(id)).thenReturn(Optional.empty());
