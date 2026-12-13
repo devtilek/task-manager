@@ -103,6 +103,26 @@ class TaskControllerTest {
     }
 
     @Test
+    void rejectsTitleLongerThan255Characters() throws Exception {
+        String title = "a".repeat(256);
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\\"title\\":\\"" + title + "\\",\\"userId\\":\\"00000000-0000-0000-0000-000000000002\\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").value("Title must not exceed 255 characters"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsDescriptionLongerThan5000Characters() throws Exception {
+        String description = "a".repeat(5001);
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\\"title\\":\\"Read\\",\\"description\\":\\"" + description + "\\",\\"userId\\":\\"00000000-0000-0000-0000-000000000002\\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.description").value("Description must not exceed 5000 characters"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void returnsNotFoundForMissingRecord() throws Exception {
         when(service.getTaskById(ID)).thenThrow(new ResourceNotFoundException("Missing record"));
         mvc.perform(get(URL + "/{id}", ID))
