@@ -108,7 +108,7 @@ class TaskControllerTest {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"%s","userId":"00000000-0000-0000-0000-000000000002"}
-                                """.formatted(title))
+                                """.formatted(title)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.title").value("Title must not exceed 255 characters"));
         verifyNoInteractions(service);
@@ -120,7 +120,7 @@ class TaskControllerTest {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"Read","description":"%s","userId":"00000000-0000-0000-0000-000000000002"}
-                                """.formatted(description))
+                                """.formatted(description)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.description").value("Description must not exceed 5000 characters"));
         verifyNoInteractions(service);
