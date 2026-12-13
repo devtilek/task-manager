@@ -106,7 +106,9 @@ class TaskControllerTest {
     void rejectsTitleLongerThan255Characters() throws Exception {
         String title = "a".repeat(256);
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\\"title\\":\\"" + title + "\\",\\"userId\\":\\"00000000-0000-0000-0000-000000000002\\"}"))
+                        .content("""
+                                {"title":"%s","userId":"00000000-0000-0000-0000-000000000002"}
+                                """.formatted(title))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.title").value("Title must not exceed 255 characters"));
         verifyNoInteractions(service);
@@ -116,7 +118,9 @@ class TaskControllerTest {
     void rejectsDescriptionLongerThan5000Characters() throws Exception {
         String description = "a".repeat(5001);
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\\"title\\":\\"Read\\",\\"description\\":\\"" + description + "\\",\\"userId\\":\\"00000000-0000-0000-0000-000000000002\\"}"))
+                        .content("""
+                                {"title":"Read","description":"%s","userId":"00000000-0000-0000-0000-000000000002"}
+                                """.formatted(description))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.description").value("Description must not exceed 5000 characters"));
         verifyNoInteractions(service);
