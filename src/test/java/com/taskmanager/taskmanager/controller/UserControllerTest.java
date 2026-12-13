@@ -85,7 +85,9 @@ class UserControllerTest {
     void rejectsNameLongerThan255Characters() throws Exception {
         String name = "a".repeat(256);
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\\"name\\":\\"" + name + "\\"}"))
+                        .content("""
+                                {"name":"%s"}
+                                """.formatted(name))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").value("Name must not exceed 255 characters"));
         verifyNoInteractions(service);
