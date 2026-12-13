@@ -87,7 +87,7 @@ class UserControllerTest {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"%s"}
-                                """.formatted(name))
+                                """.formatted(name)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").value("Name must not exceed 255 characters"));
         verifyNoInteractions(service);
