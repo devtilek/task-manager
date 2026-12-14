@@ -74,6 +74,26 @@ class UserControllerTest {
     }
 
     @Test
+    void rejectsMissingName() throws Exception {
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsNameLongerThan255Characters() throws Exception {
+        String name = "a".repeat(256);
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"%s"}
+                                """.formatted(name)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").value("Name must not exceed 255 characters"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void returnsNotFoundForMissingRecord() throws Exception {
         when(service.getUserById(ID)).thenThrow(new ResourceNotFoundException("Missing record"));
         mvc.perform(get(URL + "/{id}", ID))
