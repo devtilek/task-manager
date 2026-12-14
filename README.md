@@ -79,7 +79,12 @@ Create task:
 
 ## Error handling
 
-The API returns `404 Not Found` for missing users/tasks and `400 Bad Request` for validation errors.
+The API returns:
+
+- `404 Not Found` for missing users/tasks.
+- `400 Bad Request` for validation errors and malformed UUID values in request parameters or path variables.
+
+Errors caused by an invalid UUID use the standard error response with `timestamp`, `status`, `error`, and `message` fields. The message identifies the invalid parameter name without echoing the supplied value.
 
 ## Testing
 
