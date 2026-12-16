@@ -97,6 +97,34 @@ class TaskPersistenceTest {
         assertTrue(tasks.getTasksByUserId(UUID.randomUUID()).isEmpty());
     }
 
+    @Test
+    void rejectsTaskCreationForMissingOwner() {
+        UUID missingOwner = UUID.randomUUID();
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> tasks.addTask(request(missingOwner, "Orphan", null)));
+        flushAndClear();
+
+        assertTrue(taskRepo.findAll().isEmpty());
+    }
+
+    @Test
+    void rejectsReassignmentToMissingOwnerAndKeepsOriginalTask() {
+        UUID owner = createUser("Existing owner");
+        UUID missingOwner = UUID.randomUUID();
+        UUID taskId = tasks.addTask(request(owner, "Keep me", "Original")).getId();
+        flushAndClear();
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> tasks.updateTask(taskId, request(missingOwner, "Changed", "Should not persist")));
+        flushAndClear();
+
+        TaskDTO unchanged = tasks.getTaskById(taskId);
+        assertEquals(owner, unchanged.getUserId());
+        assertEquals("Keep me", unchanged.getTitle());
+        assertEquals("Original", unchanged.getDescription());
+    }
+
     private UUID createUser(String name) {
         UserDTO dto = new UserDTO();
         dto.setName(name);
