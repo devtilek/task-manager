@@ -65,7 +65,13 @@ Create user:
 - `PUT /api/tasks/{id}` - update a task
 - `DELETE /api/tasks/{id}` - delete a task
 
-Optional: `GET /api/tasks?userId=<uuid>` lists only tasks owned by that user. An owner with no tasks returns `200 OK` with `[]`; a malformed UUID returns `400 Bad Request`.
+Optional: `GET /api/tasks?userId=<uuid>` lists only tasks owned by that user. Omitting `userId` preserves the unfiltered response. An owner with no tasks returns `200 OK` with `[]`; a malformed UUID returns `400 Bad Request`.
+
+Filter tasks by owner:
+
+```bash
+curl "http://localhost:8080/api/tasks?userId=00000000-0000-0000-0000-000000000001"
+```
 
 Create task:
 
@@ -79,7 +85,18 @@ Create task:
 
 ## Error handling
 
-The API returns `404 Not Found` for missing users/tasks and `400 Bad Request` for validation errors.
+The API returns:
+
+- `404 Not Found` for missing users/tasks.
+- `400 Bad Request` for validation errors and malformed UUID values in request parameters or path variables.
+
+Errors caused by an invalid UUID use the standard error response with `timestamp`, `status`, `error`, and `message` fields. The message identifies the invalid parameter name without echoing the supplied value.
+
+For example, this request uses an invalid UUID and returns `400 Bad Request`:
+
+```bash
+curl -i "http://localhost:8080/api/tasks?userId=not-a-uuid"
+```
 
 ## Testing
 

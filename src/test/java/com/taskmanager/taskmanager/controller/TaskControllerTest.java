@@ -72,9 +72,22 @@ class TaskControllerTest {
     }
 
     @Test
-    void rejectsMalformedOwnerId() throws Exception {
+    void rejectsMalformedOwnerIdWithConsistentErrorBody() throws Exception {
         mvc.perform(get(URL).param("userId", "not-a-uuid"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid value for request parameter: userId"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsMalformedTaskIdWithConsistentErrorBody() throws Exception {
+        mvc.perform(get(URL + "/not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid value for request parameter: id"));
         verifyNoInteractions(service);
     }
 
@@ -82,7 +95,7 @@ class TaskControllerTest {
     void createsRecord() throws Exception {
         when(service.addTask(any(TaskDTO.class))).thenReturn(response());
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content(""" 
+                        .content("""
                                 {"title":"Read","userId":"00000000-0000-0000-0000-000000000002"}
                                 """))
                 .andExpect(status().isCreated())
