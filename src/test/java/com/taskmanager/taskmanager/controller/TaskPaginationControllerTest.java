@@ -45,6 +45,20 @@ class TaskPaginationControllerTest {
     }
 
     @Test
+    void usesFirstPageAndDefaultSizeWhenParametersAreOmitted() throws Exception {
+        PageRequest defaultPage = PageRequest.of(0, 20, Sort.by("id").ascending());
+        when(service.getTasks(defaultPage)).thenReturn(new PageImpl<>(List.of(), defaultPage, 0));
+
+        mvc.perform(get("/api/tasks/page"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(0));
+
+        verify(service).getTasks(defaultPage);
+    }
+
+    @Test
     void rejectsNegativePageIndex() throws Exception {
         mvc.perform(get("/api/tasks/page").param("page", "-1"))
                 .andExpect(status().isBadRequest());
