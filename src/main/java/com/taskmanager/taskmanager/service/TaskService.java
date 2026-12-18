@@ -17,6 +17,8 @@ public interface TaskService {
 
     Page<TaskDTO> getTasks(Pageable pageable);
 
+    Page<TaskDTO> getTasks(UUID userId, Pageable pageable);
+
     TaskDTO addTask(TaskDTO taskDTO);
 
     TaskDTO updateTask(UUID id, TaskDTO taskDTO);
