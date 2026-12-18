@@ -55,6 +55,15 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Page<TaskDTO> getTasks(UUID userId, Pageable pageable) {
+        if (userId == null) {
+            return getTasks(pageable);
+        }
+        return taskRepo.findByUser_Id(userId, pageable).map(taskMapper::toDTO);
+    }
+
+    @Override
     public TaskDTO addTask(TaskDTO taskDTO) {
         User user = findUser(taskDTO.getUserId());
         Task task = taskMapper.toEntity(taskDTO);
