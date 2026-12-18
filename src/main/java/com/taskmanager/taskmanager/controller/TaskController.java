@@ -30,7 +30,8 @@ public class TaskController {
     @GetMapping("/page")
     public Page<TaskDTO> getTasksPage(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(name = "userId", required = false) UUID userId) {
         if (page < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page index must not be negative");
         }
@@ -39,7 +40,7 @@ public class TaskController {
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
-        return taskService.getTasks(pageable);
+        return taskService.getTasks(userId, pageable);
     }
 
     @GetMapping("/{id}")
