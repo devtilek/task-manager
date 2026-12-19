@@ -68,6 +68,14 @@ Create user:
 
 The paginated endpoint returns Spring Data page metadata, including `content`, `totalElements`, `totalPages`, `number`, and `size`. Page indexes start at zero. The default page size is 20 and the maximum is 100. Tasks are ordered by ID ascending for stable page boundaries. Invalid page indexes or sizes return `400 Bad Request`.
 
+The paginated endpoint also accepts the optional `userId` parameter to return only tasks owned by that user:
+
+```bash
+curl "http://localhost:8080/api/tasks/page?page=0&size=20&userId=00000000-0000-0000-0000-000000000001"
+```
+
+When `userId` is omitted, the endpoint returns a page across all tasks. A valid owner with no tasks receives an empty `content` array and zero matching elements. A malformed UUID returns `400 Bad Request`.
+
 Optional: `GET /api/tasks?userId=<uuid>` lists only tasks owned by that user. Omitting `userId` preserves the unfiltered response. An owner with no tasks returns `200 OK` with `[]`; a malformed UUID returns `400 Bad Request`.
 
 Filter tasks by owner:
