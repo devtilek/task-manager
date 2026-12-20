@@ -33,7 +33,7 @@ class TaskPaginationControllerTest {
         TaskDTO task = new TaskDTO();
         task.setId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
         task.setTitle("Read");
-        when(service.getTasks(PageRequest.of(1, 2, Sort.by("id").ascending())))
+        when(service.getTasks(null, PageRequest.of(1, 2, Sort.by("id").ascending())))
                 .thenReturn(new PageImpl<>(List.of(task), PageRequest.of(1, 2, Sort.by("id").ascending()), 5));
 
         mvc.perform(get("/api/tasks/page").param("page", "1").param("size", "2"))
@@ -47,7 +47,7 @@ class TaskPaginationControllerTest {
     @Test
     void usesFirstPageAndDefaultSizeWhenParametersAreOmitted() throws Exception {
         PageRequest defaultPage = PageRequest.of(0, 20, Sort.by("id").ascending());
-        when(service.getTasks(defaultPage)).thenReturn(new PageImpl<>(List.of(), defaultPage, 0));
+        when(service.getTasks(null, defaultPage)).thenReturn(new PageImpl<>(List.of(), defaultPage, 0));
 
         mvc.perform(get("/api/tasks/page"))
                 .andExpect(status().isOk())
@@ -55,7 +55,7 @@ class TaskPaginationControllerTest {
                 .andExpect(jsonPath("$.size").value(20))
                 .andExpect(jsonPath("$.totalElements").value(0));
 
-        verify(service).getTasks(defaultPage);
+        verify(service).getTasks(null, defaultPage);
     }
 
     @Test
