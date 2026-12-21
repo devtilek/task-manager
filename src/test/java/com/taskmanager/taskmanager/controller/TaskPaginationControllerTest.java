@@ -59,6 +59,26 @@ class TaskPaginationControllerTest {
     }
 
     @Test
+    void acceptsMaximumPageSize() throws Exception {
+        PageRequest maximumPage = PageRequest.of(0, 100, Sort.by("id").ascending());
+        when(service.getTasks(null, maximumPage))
+                .thenReturn(new PageImpl<>(List.of(), maximumPage, 0));
+
+        mvc.perform(get("/api/tasks/page").param("size", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
+
+        verify(service).getTasks(null, maximumPage);
+    }
+
+    @Test
+    void rejectsZeroPageSize() throws Exception {
+        mvc.perform(get("/api/tasks/page").param("size", "0"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void rejectsNegativePageIndex() throws Exception {
         mvc.perform(get("/api/tasks/page").param("page", "-1"))
                 .andExpect(status().isBadRequest());
