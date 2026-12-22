@@ -53,6 +53,20 @@ class TaskPaginationOwnerFilterTest {
     }
 
     @Test
+    void returnsEmptyPageWhenOwnerHasNoTasks() throws Exception {
+        PageRequest pageable = PageRequest.of(0, 20, Sort.by("id").ascending());
+        when(service.getTasks(OWNER_ID, pageable)).thenReturn(new PageImpl<>(List.of(), pageable, 0));
+
+        mvc.perform(get(URL).param("userId", OWNER_ID.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0));
+
+        verify(service).getTasks(OWNER_ID, pageable);
+    }
+
+    @Test
     void rejectsMalformedOwnerIdBeforeCallingService() throws Exception {
         mvc.perform(get(URL).param("userId", "not-a-uuid"))
                 .andExpect(status().isBadRequest());
