@@ -81,6 +81,20 @@ class TaskPaginationServiceTest {
     }
 
     @Test
+    void returnsEmptyFilteredPageWithoutMappingWhenOwnerHasNoTasks() {
+        UUID ownerId = UUID.randomUUID();
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("id").ascending());
+        when(tasks.findByUser_Id(ownerId, pageable)).thenReturn(Page.empty(pageable));
+
+        Page<TaskDTO> result = service.getTasks(ownerId, pageable);
+
+        assertEquals(0, result.getTotalElements());
+        assertEquals(0, result.getTotalPages());
+        verify(tasks).findByUser_Id(ownerId, pageable);
+        verifyNoInteractions(mapper, users);
+    }
+
+    @Test
     void usesUnfilteredRepositoryQueryWhenOwnerIsOmitted() {
         Pageable pageable = PageRequest.of(0, 20, Sort.by("id").ascending());
         when(tasks.findAll(pageable)).thenReturn(Page.empty(pageable));
