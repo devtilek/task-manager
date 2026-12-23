@@ -33,8 +33,9 @@ class TaskPaginationControllerTest {
         TaskDTO task = new TaskDTO();
         task.setId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
         task.setTitle("Read");
-        when(service.getTasks(null, PageRequest.of(1, 2, Sort.by("id").ascending())))
-                .thenReturn(new PageImpl<>(List.of(task), PageRequest.of(1, 2, Sort.by("id").ascending()), 5));
+        PageRequest pageable = PageRequest.of(1, 2, Sort.by("id").ascending());
+        when(service.getTasks(null, pageable))
+                .thenReturn(new PageImpl<>(List.of(task), pageable, 5));
 
         mvc.perform(get("/api/tasks/page").param("page", "1").param("size", "2"))
                 .andExpect(status().isOk())
@@ -61,8 +62,7 @@ class TaskPaginationControllerTest {
     @Test
     void acceptsMaximumPageSize() throws Exception {
         PageRequest maximumPage = PageRequest.of(0, 100, Sort.by("id").ascending());
-        when(service.getTasks(null, maximumPage))
-                .thenReturn(new PageImpl<>(List.of(), maximumPage, 0));
+        when(service.getTasks(null, maximumPage)).thenReturn(new PageImpl<>(List.of(), maximumPage, 0));
 
         mvc.perform(get("/api/tasks/page").param("size", "100"))
                 .andExpect(status().isOk())
@@ -81,6 +81,13 @@ class TaskPaginationControllerTest {
     @Test
     void rejectsNegativePageIndex() throws Exception {
         mvc.perform(get("/api/tasks/page").param("page", "-1"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsPageIndexAboveMaximum() throws Exception {
+        mvc.perform(get("/api/tasks/page").param("page", "10001"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
