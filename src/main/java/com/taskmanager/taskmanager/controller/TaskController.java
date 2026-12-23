@@ -20,6 +20,8 @@ import java.util.UUID;
 @RequestMapping("/api/tasks")
 public class TaskController {
 
+    private static final int MAX_PAGE_INDEX = 10_000;
+
     private final TaskService taskService;
 
     @GetMapping
@@ -32,8 +34,10 @@ public class TaskController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(name = "userId", required = false) UUID userId) {
-        if (page < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page index must not be negative");
+        if (page < 0 || page > MAX_PAGE_INDEX) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page index must be between 0 and " + MAX_PAGE_INDEX);
         }
         if (size < 1 || size > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page size must be between 1 and 100");
