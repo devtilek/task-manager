@@ -66,7 +66,7 @@ Create user:
 - `DELETE /api/tasks/{id}` - delete a task
 - `GET /api/tasks/page?page=0&size=20` - get a page of tasks
 
-The paginated endpoint returns Spring Data page metadata, including `content`, `totalElements`, `totalPages`, `number`, and `size`. Page indexes start at zero. The default page size is 20 and the maximum is 100. Tasks are ordered by ID ascending for stable page boundaries. Invalid page indexes or sizes return `400 Bad Request`.
+The paginated endpoint returns Spring Data page metadata, including `content`, `totalElements`, `totalPages`, `number`, and `size`. Page indexes start at zero. The default page size is 20 and the maximum is 100. Page indexes from 0 through 10,000 are accepted to avoid unbounded deep-offset queries. Tasks are ordered by ID ascending for stable page boundaries. Invalid page indexes or sizes return `400 Bad Request`.
 
 The paginated endpoint also accepts the optional `userId` parameter to return only tasks owned by that user:
 
