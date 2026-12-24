@@ -93,6 +93,20 @@ class TaskPaginationControllerTest {
     }
 
     @Test
+    void rejectsPageIndexOutsideIntegerRange() throws Exception {
+        mvc.perform(get("/api/tasks/page").param("page", "2147483648"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsNonNumericPageIndex() throws Exception {
+        mvc.perform(get("/api/tasks/page").param("page", "first"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void rejectsPageSizeAboveMaximum() throws Exception {
         mvc.perform(get("/api/tasks/page").param("size", "101"))
                 .andExpect(status().isBadRequest());
