@@ -64,6 +64,17 @@ Create user:
 - `POST /api/tasks` - create a task
 - `PUT /api/tasks/{id}` - update a task
 - `DELETE /api/tasks/{id}` - delete a task
+- `GET /api/tasks/page?page=0&size=20` - get a page of tasks
+
+The paginated endpoint returns Spring Data page metadata, including `content`, `totalElements`, `totalPages`, `number`, and `size`. Page indexes start at zero. The default page size is 20 and the maximum is 100. Page indexes from 0 through 10,000 are accepted to avoid unbounded deep-offset queries. Tasks are ordered by ID ascending for stable page boundaries. Invalid page indexes or sizes return `400 Bad Request`.
+
+The paginated endpoint also accepts the optional `userId` parameter to return only tasks owned by that user:
+
+```bash
+curl "http://localhost:8080/api/tasks/page?page=0&size=20&userId=00000000-0000-0000-0000-000000000001"
+```
+
+When `userId` is omitted, the endpoint returns a page across all tasks. A valid owner with no tasks receives an empty `content` array and zero matching elements. A malformed UUID returns `400 Bad Request`.
 
 Optional: `GET /api/tasks?userId=<uuid>` lists only tasks owned by that user. Omitting `userId` preserves the unfiltered response. An owner with no tasks returns `200 OK` with `[]`; a malformed UUID returns `400 Bad Request`.
 
@@ -71,6 +82,12 @@ Filter tasks by owner:
 
 ```bash
 curl "http://localhost:8080/api/tasks?userId=00000000-0000-0000-0000-000000000001"
+```
+
+Get the second page with two tasks:
+
+```bash
+curl "http://localhost:8080/api/tasks/page?page=1&size=2"
 ```
 
 Create task:
@@ -88,7 +105,7 @@ Create task:
 The API returns:
 
 - `404 Not Found` for missing users/tasks.
-- `400 Bad Request` for validation errors and malformed UUID values in request parameters or path variables.
+- `400 Bad Request` for validation errors, malformed UUID values, and invalid pagination parameters.
 
 Errors caused by an invalid UUID use the standard error response with `timestamp`, `status`, `error`, and `message` fields. The message identifies the invalid parameter name without echoing the supplied value.
 
