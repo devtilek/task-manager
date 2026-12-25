@@ -87,7 +87,7 @@ class TaskControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Invalid value for request parameter: id"));
+                .andExpect(jsonPath("$.message").value("Invalid value for path variable: id"));
         verifyNoInteractions(service);
     }
 
