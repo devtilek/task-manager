@@ -92,6 +92,16 @@ class TaskControllerTest {
     }
 
     @Test
+    void rejectsMalformedJsonWithConsistentErrorBody() throws Exception {
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{\"title\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Malformed request body"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void createsRecord() throws Exception {
         when(service.addTask(any(TaskDTO.class))).thenReturn(response());
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
