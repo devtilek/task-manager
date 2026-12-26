@@ -88,9 +88,11 @@ Create task:
 The API returns:
 
 - `404 Not Found` for missing users/tasks.
-- `400 Bad Request` for validation errors and malformed UUID values in request parameters or path variables.
+- `400 Bad Request` for validation errors, malformed JSON request bodies, and malformed UUID values in request parameters or path variables.
 
-Errors caused by an invalid UUID use the standard error response with `timestamp`, `status`, `error`, and `message` fields. The message identifies the invalid parameter name without echoing the supplied value.
+Errors caused by an invalid UUID use the standard error response with `timestamp`, `status`, `error`, and `message` fields. The message identifies both the parameter location and its name (for example, `request parameter: userId` or `path variable: id`) without echoing the supplied value.
+
+Malformed JSON request bodies return the same standard error shape with the message `Malformed request body`. The response does not include parser details or submitted body content.
 
 For example, this request uses an invalid UUID and returns `400 Bad Request`:
 

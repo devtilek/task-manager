@@ -87,7 +87,17 @@ class TaskControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Bad Request"))
-                .andExpect(jsonPath("$.message").value("Invalid value for request parameter: id"));
+                .andExpect(jsonPath("$.message").value("Invalid value for path variable: id"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsMalformedJsonWithConsistentErrorBody() throws Exception {
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{\"title\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Malformed request body"));
         verifyNoInteractions(service);
     }
 
