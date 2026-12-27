@@ -37,7 +37,7 @@ class UserControllerTest {
         UserDTO dto = new UserDTO();
         dto.setId(ID);
         dto.setName("Ada");
-        
+
         return dto;
     }
 
@@ -54,7 +54,7 @@ class UserControllerTest {
     void createsRecord() throws Exception {
         when(service.addUser(any(UserDTO.class))).thenReturn(response());
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content(""" 
+                        .content("""
                                 {"name":"Ada"}
                                 """))
                 .andExpect(status().isCreated())
@@ -90,6 +90,16 @@ class UserControllerTest {
                                 """.formatted(name)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").value("Name must not exceed 255 characters"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void rejectsMalformedUserIdAsPathVariable() throws Exception {
+        mvc.perform(get(URL + "/not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid value for path variable: id"));
         verifyNoInteractions(service);
     }
 
