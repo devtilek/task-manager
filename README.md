@@ -135,5 +135,6 @@ The repository also contains a Spring Boot application-context test. To run the 
 
 - API validation uses Jakarta Bean Validation on incoming DTOs.
 - Task creation requires an existing user ID; missing users and tasks return HTTP 404.
+- The task table has an index on `user_id` to support owner-filtered task lookups without scanning the full table.
 - Deleting a user also deletes their tasks through the JPA relationship.
 - Local PostgreSQL credentials in `docker-compose.yml` are development defaults only. Use separate, strong credentials and environment variables outside local development.
