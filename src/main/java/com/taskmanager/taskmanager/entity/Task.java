@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.util.UUID;
 
 @Entity
-@Table(name = "tasks")
+@Table(name = "tasks", indexes = @Index(name = "idx_tasks_user_id", columnList = "user_id"))
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
