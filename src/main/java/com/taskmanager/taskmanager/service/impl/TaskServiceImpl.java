@@ -9,6 +9,8 @@ import com.taskmanager.taskmanager.repository.TaskRepo;
 import com.taskmanager.taskmanager.repository.UserRepo;
 import com.taskmanager.taskmanager.service.TaskService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +46,21 @@ public class TaskServiceImpl implements TaskService {
         return taskRepo.findByUser_Id(userId).stream()
                 .map(taskMapper::toDTO)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TaskDTO> getTasks(Pageable pageable) {
+        return taskRepo.findAll(pageable).map(taskMapper::toDTO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TaskDTO> getTasks(UUID userId, Pageable pageable) {
+        if (userId == null) {
+            return getTasks(pageable);
+        }
+        return taskRepo.findByUser_Id(userId, pageable).map(taskMapper::toDTO);
     }
 
     @Override
