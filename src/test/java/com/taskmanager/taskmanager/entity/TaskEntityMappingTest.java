@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TaskEntityMappingTest {
@@ -14,14 +15,10 @@ class TaskEntityMappingTest {
     void declaresIndexForOwnerFilteredTaskQueries() {
         Table table = Task.class.getAnnotation(Table.class);
 
-        assertTrue(table != null, "Task must declare its table mapping");
+        assertNotNull(table, "Task must declare its table mapping");
         assertTrue(Arrays.stream(table.indexes())
-                .anyMatch(index -> hasOwnerColumn(index)),
+                .anyMatch(index -> "idx_tasks_user_id".equals(index.name())
+                        && "user_id".equals(index.columnList())),
                 "Task table must declare an index on user_id");
-    }
-
-    private boolean hasOwnerColumn(Index index) {
-        return "idx_tasks_user_id".equals(index.name())
-                && "user_id".equals(index.columnList());
     }
 }
