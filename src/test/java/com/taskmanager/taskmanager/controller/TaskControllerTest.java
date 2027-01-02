@@ -115,6 +115,17 @@ class TaskControllerTest {
     }
 
     @Test
+    void rejectsMalformedJsonWhenUpdatingRecord() throws Exception {
+        mvc.perform(put(URL + "/{id}", ID).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Malformed JSON request body"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void rejectsInvalidRequestBeforeCallingService() throws Exception {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
                         .content("""
